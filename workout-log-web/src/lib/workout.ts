@@ -44,7 +44,7 @@ export const fetchWorkoutDetail = async (id: number): Promise<ApiResult<WorkoutD
         } else {
             const errorResponse: ErrorResponse = await res.json();
             const errorMessages = errorResponse.errors;
-            console.error(errorResponse);
+            console.error(errorMessages);
             return { ok: false, errors: errorMessages };
         }
     } catch (error) {

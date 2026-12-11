@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { fetchWorkoutDetail } from "../lib/workout";
+import type { WorkoutDetail } from "../types/workout";
 
 export const Workout = () => {
   const params = useParams();
 
-  const [workoutDetail, setWorkoutDetail] = useState([]);
+  const [workoutDetail, setWorkoutDetail] = useState<WorkoutDetail>();
 
   useEffect(() => {
     if (params.workoutId === undefined) {
@@ -17,7 +18,7 @@ export const Workout = () => {
     const fetchWorkout = async () => {
       const result = await fetchWorkoutDetail(quantificationWorkoutId);
       if (result.ok) {
-        console.log(result.data);
+        setWorkoutDetail(result.data);
       } else {
         console.log(result.errors);
       }
@@ -27,7 +28,8 @@ export const Workout = () => {
 
   return (
     <>
-      <h1>今日のワークアウト一覧</h1>
+      <h1>{workoutDetail?.date}</h1>
+      <p>{workoutDetail?.memo}</p>
     </>
   );
 };
