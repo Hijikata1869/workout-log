@@ -5,7 +5,7 @@ import { GuestOnly } from "./components/GuestOnly";
 import { Home } from "./pages/Home";
 import { Login } from "./pages/Login";
 import { SignUp } from "./pages/SignUp";
-import { Workout } from "./pages/Workout";
+import { WorkoutPageRoute } from "./pages/WorkoutPageRoute";
 
 function App() {
   return (
@@ -39,7 +39,7 @@ function App() {
           path="workouts/:workoutId"
           element={
             <RequireAuth>
-              <Workout />
+              <WorkoutPageRoute />
             </RequireAuth>
           }
         />
