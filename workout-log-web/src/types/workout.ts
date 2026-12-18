@@ -1,3 +1,5 @@
+import type { Exercise } from "./exercise";
+
 export type Workout = {
     id: number;
     date: string;
@@ -9,11 +11,6 @@ export type WorkoutSet = {
     weight: string | null;
     reps: number | null;
     interval_seconds: number | null;
-};
-
-export type Exercise = {
-    id: number;
-    name: string;
 };
 
 export type WorkoutExercise = {
