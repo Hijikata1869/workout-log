@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { fetchWorkoutDetail } from "../lib/workout";
-import { fetchExercises } from "../lib/exercise";
+import { fetchExercises, createExercise } from "../lib/exercise";
 import type { WorkoutDetail } from "../types/workout";
 import type { Exercise } from "../types/exercise";
 
@@ -17,8 +17,9 @@ export const WorkoutPage = ({ workoutId }: Props) => {
   const [detailState, setDetailState] = useState<WorkoutDetailState>({
     status: "loading",
   });
-
   const [exercises, setExercises] = useState<Exercise[]>([]);
+  const [newExercise, setNewExercise] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     const fetchWorkout = async () => {
@@ -43,6 +44,32 @@ export const WorkoutPage = ({ workoutId }: Props) => {
     fetchExercise();
   }, [workoutId]);
 
+  const onChangeNewExercise = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setNewExercise(event.target.value);
+  };
+
+  const onClickNewExercise = async () => {
+    setIsSubmitting(true);
+    try {
+      const createRes = await createExercise(newExercise);
+      if (!createRes.ok) {
+        alert(createRes.errors.join("\n"));
+        return;
+      }
+      const fetchRes = await fetchExercises();
+      if (!fetchRes.ok) {
+        alert(
+          "登録は完了しましたが、一覧の更新に失敗しました。ページを再読み込みしてください",
+        );
+        return;
+      }
+      setNewExercise("");
+      setExercises(fetchRes.data);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   if (detailState.status === "loading") {
     return <p>読み込み中</p>;
   }
@@ -58,6 +85,23 @@ export const WorkoutPage = ({ workoutId }: Props) => {
         {exercises.map((exercise) => (
           <p>{exercise.name}</p>
         ))}
+        <form className="mt-2">
+          <input
+            className="p-1 border"
+            name="newExercise"
+            type="text"
+            value={newExercise}
+            onChange={onChangeNewExercise}
+            disabled={isSubmitting}
+          />
+          <button
+            className="p-1 ml-2 rounded bg-gray-500 text-gray-100 cursor-pointer"
+            type="button"
+            onClick={onClickNewExercise}
+          >
+            種目を追加
+          </button>
+        </form>
       </div>
       <div>
         {detailState.data.exercises.map((workoutExercise) => (
