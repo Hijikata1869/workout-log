@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { fetchWorkoutDetail } from "../lib/workout";
-import { fetchExercises, createExercise } from "../lib/exercise";
+import { fetchExercises } from "../lib/exercise";
 import type { WorkoutDetail } from "../types/workout";
 import type { Exercise } from "../types/exercise";
+import { ModalContent } from "../components/ModalContent";
 
 type WorkoutDetailState =
   | { status: "loading" }
@@ -18,8 +20,16 @@ export const WorkoutPage = ({ workoutId }: Props) => {
     status: "loading",
   });
   const [exercises, setExercises] = useState<Exercise[]>([]);
-  const [newExercise, setNewExercise] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+
+  const fetchExercise = useCallback(async () => {
+    const result = await fetchExercises();
+    if (result.ok) {
+      setExercises(result.data);
+    } else {
+      console.error(result.errors);
+    }
+  }, []);
 
   useEffect(() => {
     const fetchWorkout = async () => {
@@ -32,43 +42,11 @@ export const WorkoutPage = ({ workoutId }: Props) => {
       }
     };
 
-    const fetchExercise = async () => {
-      const result = await fetchExercises();
-      if (result.ok) {
-        setExercises(result.data);
-      } else {
-        console.error(result.errors);
-      }
-    };
     fetchWorkout();
+    // awaitの後なので同期ではない。set-state-in-effectの偽陽性
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchExercise();
-  }, [workoutId]);
-
-  const onChangeNewExercise = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setNewExercise(event.target.value);
-  };
-
-  const onClickNewExercise = async () => {
-    setIsSubmitting(true);
-    try {
-      const createRes = await createExercise(newExercise);
-      if (!createRes.ok) {
-        alert(createRes.errors.join("\n"));
-        return;
-      }
-      const fetchRes = await fetchExercises();
-      if (!fetchRes.ok) {
-        alert(
-          "登録は完了しましたが、一覧の更新に失敗しました。ページを再読み込みしてください",
-        );
-        return;
-      }
-      setNewExercise("");
-      setExercises(fetchRes.data);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  }, [workoutId, fetchExercise]);
 
   if (detailState.status === "loading") {
     return <p>読み込み中</p>;
@@ -83,25 +61,23 @@ export const WorkoutPage = ({ workoutId }: Props) => {
       <h1 className="text-4xl pb-5 font-bold">{detailState.data.date}</h1>
       <div className="mb-5">
         {exercises.map((exercise) => (
-          <p>{exercise.name}</p>
+          <p key={exercise.id}>{exercise.name}</p>
         ))}
-        <form className="mt-2">
-          <input
-            className="p-1 border"
-            name="newExercise"
-            type="text"
-            value={newExercise}
-            onChange={onChangeNewExercise}
-            disabled={isSubmitting}
-          />
-          <button
-            className="p-1 ml-2 rounded bg-gray-500 text-gray-100 cursor-pointer"
-            type="button"
-            onClick={onClickNewExercise}
-          >
-            種目を追加
-          </button>
-        </form>
+        <button
+          className="p-1 mt-1 rounded bg-gray-500 text-gray-100 cursor-pointer"
+          type="button"
+          onClick={() => setIsOpen(true)}
+        >
+          種目を追加する
+        </button>
+        {isOpen &&
+          createPortal(
+            <ModalContent
+              onClose={() => setIsOpen(false)}
+              onCreated={fetchExercise}
+            />,
+            document.body,
+          )}
       </div>
       <div>
         {detailState.data.exercises.map((workoutExercise) => (
