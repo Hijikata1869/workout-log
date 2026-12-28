@@ -14,7 +14,7 @@ class Api::V1::WorkoutSetsController < ApplicationController
       workout_exercise.workout_sets.create!(workout_set_params)
     end
 
-    render json: workout_exercise.safe_attributes, status: :created
+    render json: workout.detail_attributes, status: :created
 
   rescue ActiveRecord::RecordInvalid => e
     render json: { errors: e.record.errors.full_messages }, status: :unprocessable_content
